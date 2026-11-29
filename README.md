@@ -1,188 +1,49 @@
-[![🇺🇸 English](https://img.shields.io/badge/Language-English-1e293b?style=flat-square)](README-EN.md)
+[![🇻🇳 Tiếng Việt](https://img.shields.io/badge/Language-Ti%E1%BA%BFng%20Vi%E1%BB%87t-1e293b?style=flat-square)](README-VI.md)
 
-# AtxSharp – Thư viện điều khiển Android tự động qua atx-agent (C#)
+# AtxSharp — C# Android Automation Library via atx-agent
 
-**Tự động hóa test app, thao tác UI, điều khiển đa giả lập/máy thật cực dễ kiểu Selenium/WebDriver!**
+**A lightweight C# client library for Android UI automation and multi-emulator testing via `atx-agent`, inspired by Selenium WebDriver.**
 
----
+## Requirements
 
-## 1. Yêu cầu hệ thống
-
-- Windows (hoặc Linux/Mac đã cài `adb`)
-- Điện thoại/giả lập đã cài và chạy `atx-agent`
-- Đã thực hiện lệnh `adb forward` để chuyển tiếp cổng  
+- Windows, Linux, or macOS with `adb`
+- Target device or emulator running `atx-agent`
+- Forwarded port via `adb`, for example:
   ```sh
   adb -s emulator-5556 forward tcp:7913 tcp:7912
   ```
 
----
+## Installation
 
-## 2. Cài đặt & sử dụng
+1. Add `AtxSharp.cs` to your C# project (`.NET 6+` or `.NET Framework`).
+2. Install `Newtonsoft.Json` via NuGet.
 
-1. Thêm file `AtxSharp.cs` vào project C# (.NET 6+ hoặc .NET Framework).
-2. Cài thư viện `Newtonsoft.Json` qua NuGet.
-
----
-
-## 3. Ví dụ sử dụng cơ bản
+## Quick Example
 
 ```csharp
 using AtxSharp;
 
-var driver = new AtxAgentDriver(7913, 60); // Port bạn đã forward
+var driver = new AtxAgentDriver(7913, 60);
 
-// Tìm và click nút 'Đăng nhập' theo text
-var loginBtn = await driver.FindElement(By.Text("Đăng nhập"));
+var loginBtn = await driver.FindElement(By.Text("Sign in"));
 await loginBtn.Click();
 
-// Tìm ô nhập email theo resource-id và nhập text
 var input = await driver.FindElement(By.Id("com.example:id/email"));
 await input.SendKeys("test@example.com");
 
-// Lấy toàn bộ các item dạng TextView, duyệt từng item
-var items = await driver.FindElements(By.XPath("//android.widget.TextView"));
-foreach (var item in items)
-    Console.WriteLine(item.GetText());
-
-// Chụp màn hình app
-await driver.TakeScreenshot("man_hinh.png");
-
-// Mở deeplink tới app (ví dụ: app mở trang chi tiết sản phẩm)
+await driver.TakeScreenshot("screen.png");
 await driver.OpenDeeplink("app://product?id=123", "com.example.app");
 ```
 
----
+## Key Capabilities
 
-## 4. API tham khảo nhanh
+- Element locators: `By.Id`, `By.ClassName`, `By.Text`, `By.XPath`, plus `FindElements(By.XPath(...))`
+- Element actions: `Click()`, `SendKeys()`, `GetText()`
+- Device & gesture controls: `Swipe()`, `Tap()`, `LongTap()`, `PressBack()`, `Home()`, `OpenRecentApps()`, `GetPageSource()`, `GetScreenSize()`, `Screenshot()`
+- Reliable Unicode input via `HumanSendKeyWithAdbKeyboard()` (with ADB Keyboard installed)
 
-### 4.1. Tìm element
+See [README.md](README-VI.md) for the complete Vietnamese API reference.
 
-- `FindElement(By.Id(string id))`
-- `FindElement(By.ClassName(string className))`
-- `FindElement(By.Text(string text))`
-- `FindElement(By.XPath(string xpath))`
-- `FindElements(By.XPath(string xpath))` *(trả về danh sách element)*
+## License
 
-### 4.2. Thao tác với element
-
-- `Click()` – Click vào element
-- `SendKeys(string)` – Nhập text vào element
-- `GetText()` – Lấy text hiển thị của element
-
-### 4.3. Thao tác với driver
-
-- `GetPageSource()` – Lấy XML UI hiện tại
-- `GetCurrentPackage()` – Lấy tên package đang chạy
-- `TakeScreenshot(path)` – Chụp màn hình và lưu ra file
-- `Screenshot()` – Chụp màn hình và trả về mảng byte[]
-- `OpenDeeplink(uri, package)` – Mở deeplink/app
-- `GetScreenSize()` – Lấy kích thước màn hình (width, height)
-
-### 4.4. Thao tác thao tác cử chỉ & phím bấm
-
-- `Swipe(x1, y1, x2, y2, duration)` – Vuốt màn hình từ điểm (x1, y1) đến (x2, y2) trong thời gian `duration` giây (mặc định 0.2s).
-- `Tap(x, y)` – Chạm vào toạ độ (x, y) bất kỳ trên màn hình.
-- `LongTap(x, y, duration)` – Nhấn giữ tại (x, y) trong thời gian `duration` giây (mặc định 1.0s).
-- `PressBack()` – Nhấn nút Back (trở về).
-- `OpenRecentApps()` – Mở menu đa nhiệm (Recent Apps).
-- `Home()` – Trở về màn hình chính.
-
-### 4.5. Gửi text như người thật với HumanSendKeyWithAdbKeyboard
-
-Mô phỏng nhập liệu như người dùng thật (gõ từng ký tự, tương thích mọi loại text), hãy sử dụng hàm `HumanSendKeyWithAdbKeyboard`.  
-Cách này đặc biệt hữu ích khi `SendKeys` thông thường không hoạt động hoặc nhập sai ký tự.
-
-#### Bước 1: Cài đặt ADB Keyboard trên thiết bị Android
-
-- Tải file APK: [ADB Keyboard Releases](https://github.com/senzhk/ADBKeyBoard/releases)
-- Cài đặt APK lên thiết bị/giả lập.
-- Vào phần Cài đặt → Ngôn ngữ & phương thức nhập → Bàn phím hiện tại → Chọn ADB Keyboard làm bàn phím mặc định.
-
-#### Bước 2: Sử dụng trong code
-
-```csharp
-// Click vào ô Input trước khi thực hiện
-await driver.HumanSendKeyWithAdbKeyboard("Đây là đoạn test 123! 🚀");
-```
-
-#### (Tùy chọn) Chuyển nhanh sang ADB Keyboard bằng lệnh adb
-
-```sh
-adb shell ime set com.android.adbkeyboard/.AdbIME
-```
-Sau khi nhập xong, có thể chuyển lại bàn phím cũ nếu cần.
-
-> **Lưu ý:**
-> - Đảm bảo bạn đã cài ADB Keyboard và đang chọn làm bàn phím mặc định trên thiết bị.
-> - `HumanSendKeyWithAdbKeyboard` giúp nhập liệu ổn định, hỗ trợ mọi loại ký tự, thích hợp với các trường hợp nhập Unicode phức tạp.
-> - Nếu không nhập được ký tự đặc biệt bằng `SendKeys`, hãy dùng hàm này.
-
----
-
-## 5. Ví dụ nâng cao
-
-### Vuốt, chạm, nhấn giữ, thao tác hệ thống
-
-```csharp
-// Vuốt từ trái sang phải
-await driver.Swipe(100, 500, 900, 500, 0.3);
-
-// Chạm vào vị trí 200x400
-await driver.Tap(200, 400);
-
-// Nhấn giữ tại vị trí 300x800 trong 1.5 giây
-await driver.LongTap(300, 800, 1.5);
-
-// Nhấn Back
-await driver.PressBack();
-
-// Mở Recent Apps
-await driver.OpenRecentApps();
-
-// Trở về màn hình chính
-await driver.Home();
-```
-
-### Lấy kích thước màn hình
-
-```csharp
-var (width, height) = await driver.GetScreenSize();
-Console.WriteLine($"Kích thước màn hình: {width}x{height}");
-```
-
-### Chụp màn hình trả về mảng byte
-
-```csharp
-byte[] imageBytes = await driver.Screenshot();
-System.IO.File.WriteAllBytes("screenshot.png", imageBytes);
-```
-
----
-
-## 6. Lưu ý sử dụng
-
-- Nên forward mỗi giả lập/máy thật một cổng riêng:
-  ```sh
-  adb -s emulator-5556 forward tcp:7913 tcp:7912
-  ```
-- Timeout mặc định khi tìm element là **30s** (có thể chỉnh khi khởi tạo driver).
-- `FindElements` chỉ hỗ trợ tìm qua `By.XPath`, các hàm còn lại chỉ hỗ trợ `FindElement`.
-- Thư viện hỗ trợ chạy đa luồng, đa thiết bị song song.
-- Các thao tác tìm kiếm element đã tích hợp tự động retry trong thời gian timeout, giúp ổn định hơn khi UI load chậm.
-- Có thể sử dụng `Screenshot()` để lấy ảnh dạng byte[] và tự xử lý lưu file theo nhu cầu.
-
----
-
-## 📫 Liên hệ với tôi
-
-- 🌐 **Website:** [theloi.io.vn](https://theloi.io.vn)
-- 💬 **Telegram:** [@theloi194](https://t.me/theloi194)
-- 📌 **Facebook:** [Lowji194](https://facebook.com/Lowji194)
-
----
-
-## ☕ Nếu bạn thấy dự án này hữu ích, một ly cà phê từ bạn sẽ là động lực tuyệt vời để mình tiếp tục phát triển thêm!
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/lowji194/lowji194/main/assets/donate-qr.svg" alt="Mời cà phê" width="240" />
-</p>
+Released under the [MIT License](LICENSE).

@@ -1,4 +1,4 @@
-[![🇻🇳 Tiếng Việt](https://img.shields.io/badge/Language-Ti%E1%BA%BFng%20Vi%E1%BB%87t-1e293b?style=flat-square)](README.md)
+[![🇻🇳 Tiếng Việt](https://img.shields.io/badge/Language-Ti%E1%BA%BFng%20Vi%E1%BB%87t-1e293b?style=flat-square)](README-VI.md)
 
 # AtxSharp — C# Android Automation Library via atx-agent
 
@@ -42,7 +42,7 @@ await driver.OpenDeeplink("app://product?id=123", "com.example.app");
 - Device & gesture controls: `Swipe()`, `Tap()`, `LongTap()`, `PressBack()`, `Home()`, `OpenRecentApps()`, `GetPageSource()`, `GetScreenSize()`, `Screenshot()`
 - Reliable Unicode input via `HumanSendKeyWithAdbKeyboard()` (with ADB Keyboard installed)
 
-See [README.md](README.md) for the complete Vietnamese API reference.
+See [README.md](README-VI.md) for the complete Vietnamese API reference.
 
 ## License
 
