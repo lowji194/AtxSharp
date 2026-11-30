@@ -100,6 +100,99 @@ This is a source-distributed library, not a published NuGet package. Android and
 
 Open an issue with your Android version, agent version, .NET runtime, minimal C# reproduction and sanitized logs. Do not include personal device data.
 
+## Detailed usage examples
+
+### Finding elements and handling multiple results
+
+`FindElement` supports ID, class name, text and XPath. **FindElements only supports XPath**; the other locator types are available for single-element lookup only.
+
+The driver constructor accepts a timeout in seconds (default **30**). Selector-based lookup retries within the configured timeout. XPath lookup reads the hierarchy and may have different timing behavior. Use your application's actual resource IDs and selectors.
+
+```csharp
+var driver = new AtxAgentDriver(7913, 60);
+var item = await driver.FindElement(By.ClassName("android.widget.TextView"));
+Console.WriteLine(item.GetText());
+
+var rows = await driver.FindElements(By.XPath("//android.widget.TextView"));
+foreach (var row in rows)
+    Console.WriteLine(row.GetText());
+```
+
+### Deep links and foreground application
+
+```csharp
+await driver.OpenDeeplink("app://product?id=123", "com.example.app");
+Console.WriteLine(await driver.GetCurrentPackage());
+Console.WriteLine(await driver.GetPageSource());
+```
+
+### Touch gestures and Android navigation
+
+```csharp
+await driver.Swipe(100, 500, 900, 500, 0.3);
+await driver.Tap(200, 400);
+await driver.LongTap(300, 800, 1.5);
+await driver.PressBack();
+await driver.OpenRecentApps();
+await driver.Home();
+```
+
+Gesture coordinates are pixels. The default swipe duration is 0.2 seconds and the default long-press duration is 1.0 second.
+
+### Screen dimensions and screenshot bytes
+
+```csharp
+var (width, height) = await driver.GetScreenSize();
+Console.WriteLine($"Screen size: {width}x{height}");
+
+byte[] imageBytes = await driver.Screenshot();
+System.IO.File.WriteAllBytes("screenshot.png", imageBytes);
+```
+
+Use the byte array for custom image-processing or test-reporting pipelines instead of writing a file directly.
+
+### Unicode input using ADB Keyboard
+
+When ordinary SendKeys cannot enter complex Unicode characters reliably, install [ADB Keyboard](https://github.com/senzhk/ADBKeyBoard/releases) on your own test device and select it as the current input method. In an authorized test environment you can select it using:
+
+```sh
+adb -s emulator-5556 shell ime set com.android.adbkeyboard/.AdbIME
+```
+
+Focus the input field before entering text. The method is on **AtxElement**, not AtxAgentDriver as shown in the older Vietnamese example:
+
+```csharp
+var field = await driver.FindElement(By.Id("com.example:id/email"));
+await field.Click();
+await field.HumanSendKeyWithAdbKeyboard("Unicode test: Tiếng Việt 🚀");
+```
+
+The method accepts delayMs (default 50) and byChar (default false). Restore the normal input method after the test. Availability depends on the installed keyboard and agent version.
+
+### Parallel device testing
+
+Forward a separate host port for each device. For example:
+
+```sh
+adb -s emulator-5556 forward tcp:7913 tcp:7912
+adb -s emulator-5558 forward tcp:7914 tcp:7912
+```
+
+```csharp
+var first = new AtxAgentDriver(7913);
+var second = new AtxAgentDriver(7914);
+await Task.WhenAll(first.TakeScreenshot("device1.png"),
+                   second.TakeScreenshot("device2.png"));
+```
+
+Use independent drivers and isolated test fixtures. The library is asynchronous; concurrent operations against the same device may interfere with each other.
+
 ## License
 
 [MIT](LICENSE). Independent project maintained by [lowji194](https://github.com/lowji194).
+
+## Support the project
+
+If this project is useful, consider starring the repository, reporting issues or supporting ongoing development.
+
+<p align="center"><a href="https://theloi.io.vn"><img src="https://raw.githubusercontent.com/lowji194/lowji194/main/assets/donate-qr.svg" alt="Support the maintainer" width="240"></a></p>
