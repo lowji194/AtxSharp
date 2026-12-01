@@ -195,4 +195,16 @@ Use independent drivers and isolated test fixtures. The library is asynchronous;
 
 If this project is useful, consider starring the repository, reporting issues or supporting ongoing development.
 
-<p align="center"><a href="https://theloi.io.vn"><img src="https://raw.githubusercontent.com/lowji194/lowji194/main/assets/donate-qr.svg" alt="Support the maintainer" width="240"></a></p>
+---
+
+## ☕ Buy me a coffee
+
+If you find this project useful, consider buying me a coffee to support its maintenance and development. Thank you!
+
+| Method | Details | Notes |
+| :--- | :--- | :--- |
+| **PayPal** | `theloi194@gmail.com` | International donation |
+| **Bank Transfer (Vietnam)** | **VietinBank** · `0963159294` · **Nguyễn Thế Lợi** | Verify recipient name before sending |
+| **USDT (Crypto)** | `0x51b43240b2f863a4c3697c710819814c8b39b158` | **BNB Smart Chain (BEP20)** only |
+
+> Full details & QR code: [theloi.io.vn/pay](https://theloi.io.vn/pay/)
