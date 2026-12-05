@@ -1,6 +1,5 @@
-using System.Diagnostics;
 using System.Globalization;
-using System.Text;
+using System.Text.RegularExpressions;
 
 namespace AtxSharp.Core;
 
@@ -112,6 +111,43 @@ public sealed class AndroidDriver
         if (durationMs is < 1 or > 60000) throw new ArgumentOutOfRangeException(nameof(durationMs));
         return LockedAsync(() => ShellAsync(ct, FormattableString.Invariant($"input swipe {x1} {y1} {x2} {y2} {durationMs}")), ct);
     }
+
+    /// <summary>Long press expressed as a stationary swipe.</summary>
+    public Task LongTapAsync(int x, int y, int durationMs = 1000, CancellationToken ct = default)
+        => SwipeAsync(x, y, x, y, durationMs, ct);
+
+    /// <summary>Returns the configured physical or override display size, not rotation-adjusted UI bounds.</summary>
+    public Task<(int Width, int Height)> GetScreenSizeAsync(CancellationToken ct = default)
+        => LockedAsync(async () =>
+        {
+            var output = await ShellAsync(ct, "wm size").ConfigureAwait(false);
+            var matches = Regex.Matches(output, @"(?m)^\s*(?:Physical|Override) size:\s*(\d+)x(\d+)\s*$");
+            if (matches.Count == 0 ||
+                !int.TryParse(matches[^1].Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int width) ||
+                !int.TryParse(matches[^1].Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out int height) ||
+                width <= 0 || height <= 0)
+                throw new AdbException("Cannot determine configured display size.");
+            return (width, height);
+        }, ct);
+
+    /// <summary>Checks whether this serial is currently online.</summary>
+    public Task<bool> IsOnlineAsync(CancellationToken ct = default)
+        => LockedAsync(async () =>
+        {
+            var result = AdbTransport.Decode(await _transport.ExecuteAsync(["devices"], ct).ConfigureAwait(false));
+            return result.Split('\n').Any(line => line.TrimEnd('\r') == Serial + "\tdevice");
+        }, ct);
+
+    /// <summary>Finds exactly one enabled element and taps its current bounds without interleaving driver operations.</summary>
+    public Task TapAsync(By by, CancellationToken ct = default)
+        => LockedAsync(async () =>
+        {
+            var matches = new UiHierarchy(await DumpAsync(ct).ConfigureAwait(false)).FindAll(by);
+            if (matches.Count != 1 || !matches[0].Enabled)
+                throw new InvalidOperationException("Expected exactly one enabled matching element.");
+            var bounds = matches[0].Bounds;
+            return await ShellAsync(ct, FormattableString.Invariant($"input tap {bounds.CenterX} {bounds.CenterY}")).ConfigureAwait(false);
+        }, ct);
 
     public Task PressBackAsync(CancellationToken ct = default) => KeyAsync(4, ct);
     public Task HomeAsync(CancellationToken ct = default) => KeyAsync(3, ct);
