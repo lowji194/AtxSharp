@@ -6,11 +6,11 @@ In Visual Studio Community, open Manage NuGet Packages, choose nuget.org, enable
 
 Package Manager Console:
 
-    Install-Package AtxSharp.Core -Version 2.0.0-preview.1
+    Install-Package AtxSharp.Core -Version 2.0.0-preview.2
 
 .NET CLI:
 
-    dotnet add package AtxSharp.Core --version 2.0.0-preview.1
+    dotnet add package AtxSharp.Core --version 2.0.0-preview.2
 
 Requires a project targeting .NET 8 or newer. Android SDK Platform Tools remain an external prerequisite.
 

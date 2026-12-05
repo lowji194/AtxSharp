@@ -62,17 +62,3 @@ public sealed class AdbTransport : IAdbTransport
 
 public sealed record DeviceInfo(string Serial, string State);
 
-public sealed class DeviceManager(IAdbTransport transport)
-{
-    public async Task<IReadOnlyList<DeviceInfo>> ListAsync(CancellationToken cancellationToken = default)
-    {
-        var output = AdbTransport.Decode(await transport.ExecuteAsync(["devices"], cancellationToken).ConfigureAwait(false));
-        return output.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line.Split('\t', StringSplitOptions.TrimEntries))
-            .Where(parts => parts.Length == 2)
-            .Select(parts => new DeviceInfo(parts[0], parts[1]))
-            .ToArray();
-    }
-
-    public AndroidDriver Open(string serial) => new(transport, serial);
-}

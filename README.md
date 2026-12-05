@@ -5,7 +5,11 @@
 
 AtxSharp is a C# library for authorized Android UI testing and device management using Android SDK Platform Tools (ADB).
 
-**Version 2.0.0-preview.1** — new asynchronous API, no Appium server, Python, root or legacy atx-agent required.
+**Version 2.0.0-preview.2** — new asynchronous API, no Appium server, Python, root or legacy atx-agent required.
+
+## Multi-device workflows
+
+Use a shared DeviceManager with bounded concurrency and per-serial workflow locking. See [multi-device orchestration](docs/MultiDevice.md).
 
 ## Features
 

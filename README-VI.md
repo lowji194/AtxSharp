@@ -5,7 +5,11 @@
 
 AtxSharp là thư viện C# điều khiển thiết bị và kiểm thử giao diện Android được cấp quyền thông qua ADB.
 
-**Phiên bản 2.0.0-preview.1**, sử dụng API bất đồng bộ, không yêu cầu Appium Server, Python, root hay atx-agent cũ.
+**Phiên bản 2.0.0-preview.2**, sử dụng API bất đồng bộ, không yêu cầu Appium Server, Python, root hay atx-agent cũ.
+
+## Quản lý đa thiết bị
+
+Dùng một DeviceManager chung, giới hạn số workflow song song và khóa theo serial. Xem [hướng dẫn đa thiết bị](docs/MultiDevice.md).
 
 ## Chức năng
 

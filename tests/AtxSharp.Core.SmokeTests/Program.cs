@@ -69,6 +69,7 @@ try { await driver.OpenLinkAsync(new Uri("file:///tmp/test")); Check(false, "Uns
 catch (ArgumentException) { Check(true, "Unsupported scheme rejected"); }
 try { await driver.SwipeAsync(-1, 0, 1, 1); Check(false, "Negative coordinates rejected"); }
 catch (ArgumentOutOfRangeException) { Check(true, "Negative coordinates rejected"); }
+await ConcurrencyChecks.RunAsync(Check);
 Console.WriteLine($"All {count} smoke checks passed.");
 
 sealed class FakeAdb(string xml) : IAdbTransport
