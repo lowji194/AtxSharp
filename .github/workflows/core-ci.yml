@@ -1,0 +1,21 @@
+name: AtxSharp Core CI
+on:
+  push:
+    branches: [main, "refactor/**"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build-and-smoke:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet build src/AtxSharp.Core/AtxSharp.Core.csproj --configuration Release
+      - run: dotnet run --project tests/AtxSharp.Core.SmokeTests --configuration Release
