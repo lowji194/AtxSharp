@@ -52,6 +52,23 @@ using var cancel = new CancellationTokenSource();
 cancel.Cancel();
 try { await driver.FindElementAsync(By.Id("missing"), ct: cancel.Token); Check(false, "Cancellation"); }
 catch (OperationCanceledException) { Check(true, "Cancellation"); }
+Check(await driver.IsOnlineAsync(), "Online device detected");
+Check(!await devices.Open("serial-B").IsOnlineAsync(), "Offline device detected");
+Check(await driver.GetScreenSizeAsync() == (1080, 1920), "Override display size preferred");
+await driver.LongTapAsync(10, 20, 1000);
+Check(fake.Commands.Last().Last() == "input swipe 10 20 10 20 1000", "Long tap duration");
+await driver.TapAsync(By.Id("app:id/b"));
+Check(fake.Commands.Last().Last() == "input tap 150 250", "Atomic selector tap");
+var before = fake.Commands.Count;
+try { await driver.TapAsync(By.Text("Same")); Check(false, "Ambiguous selector rejected"); }
+catch (InvalidOperationException)
+{
+    Check(!fake.Commands.Skip(before).Any(c => c.Last().StartsWith("input tap")), "Ambiguous selector rejected without tap");
+}
+try { await driver.OpenLinkAsync(new Uri("file:///tmp/test")); Check(false, "Unsupported scheme rejected"); }
+catch (ArgumentException) { Check(true, "Unsupported scheme rejected"); }
+try { await driver.SwipeAsync(-1, 0, 1, 1); Check(false, "Negative coordinates rejected"); }
+catch (ArgumentOutOfRangeException) { Check(true, "Negative coordinates rejected"); }
 Console.WriteLine($"All {count} smoke checks passed.");
 
 sealed class FakeAdb(string xml) : IAdbTransport
@@ -62,6 +79,7 @@ sealed class FakeAdb(string xml) : IAdbTransport
         cancellationToken.ThrowIfCancellationRequested();
         Commands.Add(arguments.ToArray());
         if (arguments[0] == "devices") return Text("List of devices attached\nserial-A\tdevice\nserial-B\toffline\n");
+        if (arguments.Last() == "wm size") return Text("Physical size: 1440x2560\nOverride size: 1080x1920\n");
         if (arguments.Contains("screencap")) return Task.FromResult<byte[]>([137,80,78,71,13,10,26,10]);
         if (arguments.Last().StartsWith("cat ")) return Text(xml);
         return Text("OK");
