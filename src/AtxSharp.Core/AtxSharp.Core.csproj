@@ -5,9 +5,22 @@
     <Nullable>enable</Nullable>
     <Version>2.0.0-preview.1</Version>
     <PackageId>AtxSharp.Core</PackageId>
+    <Authors>lowji194</Authors>
+    <Title>AtxSharp Core</Title>
+    <PackageProjectUrl>https://github.com/lowji194/AtxSharp</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>android;adb;uiautomator;automation;ui-testing;xpath</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>Preview of the ADB-first asynchronous Android driver. See the repository for limitations and migration guidance.</PackageReleaseNotes>
+    <IsPackable>true</IsPackable>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <Description>ADB-based Android UI testing and device management library.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/lowji194/AtxSharp</RepositoryUrl>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
 </Project>
