@@ -1,3 +1,5 @@
+> **AtxSharp v2 Preview:** [New Core build, tests and API guide](docs/V2.md). The content below describes the legacy API; the bundled atx-agent is a nonfunctional placeholder.
+
 # AtxSharp
 
 [![Language: C#](https://img.shields.io/badge/language-C%23-512BD4)](AtxSharp.cs)
