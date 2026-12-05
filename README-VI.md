@@ -1,3 +1,5 @@
+> **AtxSharp v2 Preview:** [Hướng dẫn build, kiểm thử và sử dụng Core mới](docs/V2.md). Nội dung bên dưới mô tả API legacy; file atx-agent đi kèm không hoạt động.
+
 [![🇺🇸 English](https://img.shields.io/badge/Language-English-1e293b?style=flat-square)](README.md)
 
 # AtxSharp – Thư viện điều khiển Android tự động qua atx-agent (C#)
