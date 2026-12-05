@@ -5,3 +5,9 @@ obj/
 *.suo
 *.cache
 .DS_Store
+
+**/bin/
+**/obj/
+.vs/
+*.user
+TestResults/
